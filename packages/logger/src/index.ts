@@ -1,13 +1,51 @@
-import { PackageConfig, PackageContract } from './types';
+import { PackageConfig, PackageContract } from '@castaminofen/types';
 
-export * from './types';
+export * from '@castaminofen/types';
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export interface LogEntry {
+  readonly level: LogLevel;
+  readonly message: string;
+  readonly timestamp: string;
+  readonly context?: string;
+}
 
 export class LoggerService implements PackageContract {
-  constructor(public readonly config: PackageConfig) {}
+  constructor(
+    public readonly config: PackageConfig,
+    private readonly sink: (...args: unknown[]) => void = console.log,
+  ) {}
 
   initialize(): string {
-    // TODO: implement package-specific initialization.
     return `${this.config.name} initialized`;
+  }
+
+  debug(message: string, context?: string): void {
+    this.write('debug', message, context);
+  }
+
+  info(message: string, context?: string): void {
+    this.write('info', message, context);
+  }
+
+  warn(message: string, context?: string): void {
+    this.write('warn', message, context);
+  }
+
+  error(message: string, context?: string): void {
+    this.write('error', message, context);
+  }
+
+  private write(level: LogLevel, message: string, context?: string): void {
+    const entry: LogEntry = {
+      level,
+      message,
+      timestamp: new Date().toISOString(),
+      context,
+    };
+
+    this.sink(entry);
   }
 }
 

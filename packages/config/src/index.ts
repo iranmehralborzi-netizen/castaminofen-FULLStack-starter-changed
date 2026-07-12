@@ -1,13 +1,29 @@
-import { PackageConfig, PackageContract } from './types';
+import { PackageConfig, PackageContract } from '@castaminofen/types';
 
-export * from './types';
+export * from '@castaminofen/types';
+
+export interface RuntimeConfig {
+  readonly nodeEnv: 'development' | 'test' | 'production';
+  readonly port: number;
+  readonly apiBasePath: string;
+}
 
 export class ConfigService implements PackageContract {
-  constructor(public readonly config: PackageConfig) {}
+  constructor(
+    public readonly config: PackageConfig,
+    private readonly runtimeOverrides: Partial<RuntimeConfig> = {},
+  ) {}
 
   initialize(): string {
-    // TODO: implement package-specific initialization.
     return `${this.config.name} initialized`;
+  }
+
+  getRuntimeConfig(): RuntimeConfig {
+    return {
+      nodeEnv: (process.env.NODE_ENV as RuntimeConfig['nodeEnv']) ?? 'development',
+      port: Number(process.env.PORT ?? 3000),
+      apiBasePath: this.runtimeOverrides.apiBasePath ?? '/api',
+    };
   }
 }
 

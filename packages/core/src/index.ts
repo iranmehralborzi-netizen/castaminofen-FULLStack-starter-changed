@@ -1,13 +1,20 @@
-import { PackageConfig, PackageContract } from './types';
+import { PackageConfig, PackageContract } from '@castaminofen/types';
 
-export * from './types';
+export * from '@castaminofen/types';
 
 export class CoreService implements PackageContract {
   constructor(public readonly config: PackageConfig) {}
 
   initialize(): string {
-    // TODO: implement package-specific initialization.
     return `${this.config.name} initialized`;
+  }
+
+  createId(prefix: string): string {
+    const value = typeof globalThis.crypto !== 'undefined' && 'randomUUID' in globalThis.crypto
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+    return `${prefix}_${value}`;
   }
 }
 
